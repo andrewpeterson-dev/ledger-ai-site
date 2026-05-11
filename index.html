@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ledger AI — Personal Finance Intelligence</title>
+<meta name="description" content="AI-powered personal finance dashboard. Track spending, investments, and net worth across all your accounts in one place." />
+<meta property="og:title" content="Ledger AI — Personal Finance Intelligence" />
+<meta property="og:description" content="AI-powered personal finance dashboard." />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'%3E%3Crect width='24' height='24' rx='6'/%3E%3Cpath d='M7 11h10v2H7zm0 4h7v2H7zm0-8h10v2H7z' fill='%23030712'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #09090b;
+    --panel: #18181b;
+    --border: #27272a;
+    --fg: #fafafa;
+    --muted: #a1a1aa;
+    --dim: #71717a;
+    --accent: #10b981;
+    --accent-2: #38bdf8;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: #34d399; }
+  .glow {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 20% -10%, rgba(16,185,129,0.18), transparent 45%),
+      radial-gradient(circle at 85% 10%, rgba(56,189,248,0.14), transparent 50%);
+    z-index: 0;
+  }
+  .grid-bg {
+    position: absolute; inset: 0 0 auto 0; height: 420px;
+    pointer-events: none; opacity: 0.05; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
+  }
+  .wrap { position: relative; max-width: 1100px; margin: 0 auto; padding: 0 24px; z-index: 1; }
+  nav {
+    height: 64px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(63,63,70,0.6);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    color: #030712; font-weight: 800; font-size: 13px;
+    box-shadow: 0 0 32px rgba(16,185,129,0.4);
+  }
+  .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; color: var(--muted); }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--fg); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 999px; padding: 4px 12px;
+    font-size: 12px; color: #6ee7b7;
+    backdrop-filter: blur(4px);
+  }
+  .pulse {
+    width: 6px; height: 6px; border-radius: 999px; background: #34d399;
+    box-shadow: 0 0 0 0 rgba(52,211,153,0.7); animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); }
+    100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+  }
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; letter-spacing: -0.025em;
+    font-weight: 700; max-width: 760px; margin: 24px auto 18px; text-align: center;
+  }
+  .gradient { background: linear-gradient(90deg, #34d399, #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 4px; }
+  .lede { color: var(--muted); font-size: 19px; max-width: 580px; margin: 0 auto 36px; text-align: center; line-height: 1.55; }
+  .ctas { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding: 0 22px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--accent); color: #030712;
+    box-shadow: 0 0 32px rgba(16,185,129,0.35);
+  }
+  .btn-primary:hover { background: #34d399; color: #030712; transform: translateY(-1px); }
+  .btn-ghost {
+    border: 1px solid var(--border); color: var(--muted);
+    background: rgba(24,24,27,0.4);
+  }
+  .btn-ghost:hover { border-color: var(--dim); color: var(--fg); }
+  section { padding: 96px 0; }
+  .hero { padding: 80px 0 64px; text-align: center; }
+  .features { padding: 64px 0; border-top: 1px solid rgba(63,63,70,0.4); }
+  .features h2 {
+    font-size: 11px; font-weight: 600; color: var(--dim);
+    text-transform: uppercase; letter-spacing: 0.18em; text-align: center; margin: 0 0 36px;
+  }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .card {
+    background: rgba(24,24,27,0.5); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; transition: all 0.2s;
+  }
+  .card:hover { border-color: #3f3f46; background: var(--panel); }
+  .icon-tile {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.20);
+    display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;
+  }
+  .icon-tile svg { width: 18px; height: 18px; stroke: #6ee7b7; stroke-width: 2.25; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { font-size: 14px; font-weight: 600; color: var(--fg); margin: 0 0 6px; }
+  .card p { font-size: 14px; color: var(--muted); margin: 0; }
+  .preview-frame {
+    max-width: 880px; margin: 56px auto 0; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--panel);
+    overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  .preview-frame::after {
+    content: ''; position: absolute; top: -120px; right: -80px;
+    width: 380px; height: 380px; border-radius: 50%;
+    background: rgba(16,185,129,0.08); filter: blur(60px); pointer-events: none;
+  }
+  .preview-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #3f3f46; }
+  .preview-url { color: #52525b; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; margin-left: 8px; }
+  .preview-body { padding: 20px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 600px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: rgba(9,9,11,0.6); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; text-align: center;
+  }
+  .kpi-label { font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+  .kpi-value { font-size: 18px; font-weight: 600; font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--fg); }
+  .kpi-delta-up { font-size: 11px; color: #34d399; font-family: ui-monospace, monospace; }
+  .kpi-delta-down { font-size: 11px; color: var(--rose); font-family: ui-monospace, monospace; }
+  .chart { background: rgba(9,9,11,0.6); border: 1px solid var(--border); border-radius: 10px; padding: 16px; height: 140px; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 100%; }
+  .bar { flex: 1; background: linear-gradient(to top, rgba(16,185,129,0.4), rgba(52,211,153,0.7)); border-top-left-radius: 2px; border-top-right-radius: 2px; }
+  .cta {
+    text-align: center; padding: 80px 0; border-top: 1px solid rgba(63,63,70,0.4);
+  }
+  .cta h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .cta p { color: var(--muted); margin: 0 0 24px; }
+  footer { padding: 32px 0; text-align: center; font-size: 12px; color: #52525b; border-top: 1px solid rgba(63,63,70,0.4); }
+  footer a { color: var(--dim); margin: 0 12px; }
+  footer a:hover { color: var(--fg); }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="grid-bg"></div>
+
+  <nav class="wrap">
+    <div class="logo">
+      <span class="logo-mark">L</span>
+      <span>Ledger AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="mailto:apetersongroup@gmail.com">Contact</a>
+    </div>
+  </nav>
+
+  <section class="hero wrap">
+    <span class="badge"><span class="pulse"></span> Now in beta — invite only</span>
+    <h1>Your money, <span class="gradient">intelligently mapped</span></h1>
+    <p class="lede">
+      Ledger AI connects all your accounts and surfaces patterns, anomalies, and
+      opportunities you would otherwise miss. Read-only. Bank-grade encryption. Private.
+    </p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="mailto:apetersongroup@gmail.com?subject=Ledger%20AI%20Beta%20Access">
+        Request access →
+      </a>
+      <a class="btn btn-ghost" href="/privacy.html">How your data is handled</a>
+    </div>
+
+    <div class="preview-frame">
+      <div class="preview-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="preview-url">ledger.ai/dashboard</span>
+      </div>
+      <div class="preview-body">
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">Net Worth</div><div class="kpi-value">$142,840</div><div class="kpi-delta-up">+8.2%</div></div>
+          <div class="kpi"><div class="kpi-label">This Month</div><div class="kpi-value">$3,284</div><div class="kpi-delta-down">−4.1%</div></div>
+          <div class="kpi"><div class="kpi-label">Investments</div><div class="kpi-value">$102,844</div><div class="kpi-delta-up">+1.2%</div></div>
+          <div class="kpi"><div class="kpi-label">Daily Burn</div><div class="kpi-value">$109</div><div class="kpi-delta-down">+$12</div></div>
+        </div>
+        <div class="chart">
+          <div class="bars">
+            <div class="bar" style="height:40%"></div><div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:48%"></div><div class="bar" style="height:62%"></div>
+            <div class="bar" style="height:58%"></div><div class="bar" style="height:72%"></div>
+            <div class="bar" style="height:65%"></div><div class="bar" style="height:78%"></div>
+            <div class="bar" style="height:71%"></div><div class="bar" style="height:85%"></div>
+            <div class="bar" style="height:80%"></div><div class="bar" style="height:92%"></div>
+            <div class="bar" style="height:88%"></div><div class="bar" style="height:95%"></div>
+            <div class="bar" style="height:89%"></div><div class="bar" style="height:100%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features wrap">
+    <h2>Everything in one place</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></div>
+        <h3>AI-powered insights</h3>
+        <p>Anomaly detection, spending trends, and personalized recommendations grounded on your actual data.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+        <h3>Bank-level sync</h3>
+        <p>Connect 12,000+ financial institutions via Plaid. Transactions sync in real-time, securely.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
+        <h3>Deep analytics</h3>
+        <p>Money-flow Sankey, category treemaps, weekday heatmaps, and merchant drill-downs.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+        <h3>Investment tracking</h3>
+        <p>Portfolio performance, sector allocation, and daily P&L across all your brokerage accounts.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Privacy first</h3>
+        <p>Your data stays in your own infrastructure. Self-hostable. No selling your data. Read-only access.</p>
+      </div>
+      <div class="card">
+        <div class="icon-tile"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h3>Real-time updates</h3>
+        <p>Plaid webhooks push changes instantly. Your dashboard is always current — never stale.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta wrap">
+    <h2>Ready to see the full picture?</h2>
+    <p>Beta access is invite-only while we expand institution coverage.</p>
+    <a class="btn btn-primary" href="mailto:apetersongroup@gmail.com?subject=Ledger%20AI%20Beta%20Access">Request access →</a>
+  </section>
+
+  <footer class="wrap">
+    <a href="/privacy.html">Privacy Policy</a> ·
+    <a href="/terms.html">Terms of Service</a> ·
+    <a href="mailto:apetersongroup@gmail.com">Contact</a>
+    <div style="margin-top:8px;">&copy; <span id="year"></span> Ledger AI · Built by Andrew Peterson</div>
+  </footer>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
